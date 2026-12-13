@@ -1,0 +1,593 @@
+{
+  "version": 1,
+  "purpose": "Synthetic acceptance cases only. Each case is independent. Unspecified facts are unknown. Map these fixtures to the repository types. proposed refers to the optional load policy in section 7.",
+  "cases": [
+    {
+      "id": "T01",
+      "name": "Integrated graphics only",
+      "given": {
+        "kind": "desktop",
+        "cpuPackages": 1,
+        "gpus": [
+          "integrated"
+        ]
+      },
+      "expect": {
+        "internalGpuCards": 0,
+        "cpuObjects": 1
+      }
+    },
+    {
+      "id": "T02",
+      "name": "Hybrid graphics",
+      "given": {
+        "gpus": [
+          "integrated",
+          "discrete",
+          "virtual"
+        ]
+      },
+      "expect": {
+        "internalGpuCards": 1
+      }
+    },
+    {
+      "id": "T03",
+      "name": "Two identical GPUs, high load on B only",
+      "given": {
+        "cards": [
+          "a",
+          "b"
+        ],
+        "model": [
+          "Same",
+          "Same"
+        ],
+        "loadPercent": {
+          "a": [
+            12,
+            15
+          ],
+          "b": [
+            94,
+            95
+          ]
+        },
+        "policy": "proposed"
+      },
+      "expect": {
+        "redOwners": [
+          "b"
+        ],
+        "neutralChassis": true
+      }
+    },
+    {
+      "id": "T04",
+      "name": "Enumeration order changes",
+      "given": {
+        "before": [
+          "a",
+          "b"
+        ],
+        "after": [
+          "b",
+          "a"
+        ],
+        "selection": "b"
+      },
+      "expect": {
+        "selection": "b",
+        "sensorRemapByIndex": false
+      }
+    },
+    {
+      "id": "T05",
+      "name": "Two sockets, one installed",
+      "given": {
+        "socketIds": [
+          "CPU1",
+          "CPU2"
+        ],
+        "packages": [
+          "CPU1"
+        ]
+      },
+      "expect": {
+        "cpuObjects": 1,
+        "empty": [
+          "CPU2"
+        ]
+      }
+    },
+    {
+      "id": "T06",
+      "name": "Dual CPU with separate banks",
+      "given": {
+        "packages": [
+          "CPU1",
+          "CPU2"
+        ],
+        "dimms": [
+          "P1-A1",
+          "P2-B1"
+        ],
+        "verifiedBankOwners": [
+          "CPU1",
+          "CPU2"
+        ],
+        "loadScope": "system"
+      },
+      "expect": {
+        "cpuObjects": 2,
+        "assignedDimms": {
+          "CPU1": [
+            "P1-A1"
+          ],
+          "CPU2": [
+            "P2-B1"
+          ]
+        },
+        "individualCpuLoadsKnown": false
+      }
+    },
+    {
+      "id": "T07",
+      "name": "Capacity alone",
+      "given": {
+        "ramGB": 32,
+        "modules": null
+      },
+      "expect": {
+        "ramGroupGB": 32,
+        "knownDimmCount": null
+      }
+    },
+    {
+      "id": "T08",
+      "name": "Vertical riser and external GPU",
+      "given": {
+        "gpus": [
+          {
+            "id": "a",
+            "mount": "verticalRiser"
+          },
+          {
+            "id": "b",
+            "mount": "external"
+          }
+        ]
+      },
+      "expect": {
+        "internalGpuCards": 1,
+        "vertical": [
+          "a"
+        ],
+        "external": [
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "T09",
+      "name": "Disk letters share a drive",
+      "given": {
+        "volumes": {
+          "C": "diskA",
+          "D": "diskA"
+        }
+      },
+      "expect": {
+        "physicalDrives": 1
+      }
+    },
+    {
+      "id": "T10",
+      "name": "RAID hides physical disks",
+      "given": {
+        "logicalRaidVolumes": 1,
+        "members": null
+      },
+      "expect": {
+        "knownPhysicalDriveCount": null,
+        "assignedBays": []
+      }
+    },
+    {
+      "id": "T11",
+      "name": "Eight bays, unknown assignment",
+      "given": {
+        "bays": 8,
+        "internalDisks": 4,
+        "bayMap": null
+      },
+      "expect": {
+        "groupCount": 4,
+        "verifiedBays": []
+      }
+    },
+    {
+      "id": "T12",
+      "name": "Known bays with gaps",
+      "given": {
+        "bays": 8,
+        "bayMap": {
+          "diskA": 2,
+          "diskB": 7
+        }
+      },
+      "expect": {
+        "occupied": [
+          2,
+          7
+        ]
+      }
+    },
+    {
+      "id": "T13",
+      "name": "NVMe transport only",
+      "given": {
+        "bus": "NVMe",
+        "formFactor": null
+      },
+      "expect": {
+        "verifiedM2LengthMm": null
+      }
+    },
+    {
+      "id": "T14",
+      "name": "Pump header with RPM",
+      "given": {
+        "header": "AIO_PUMP",
+        "rpm": 1600,
+        "product": null
+      },
+      "expect": {
+        "coolingType": "unknown",
+        "verifiedRadiator": false
+      }
+    },
+    {
+      "id": "T15",
+      "name": "USB cooler, two mounting positions",
+      "given": {
+        "coolerProfile": "fixtureAIO",
+        "validMounts": [
+          "top",
+          "front"
+        ],
+        "positionEvidence": null
+      },
+      "expect": {
+        "type": "aio",
+        "verifiedMount": null,
+        "offeredMounts": [
+          "top",
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "T16",
+      "name": "Saved radiator override",
+      "given": {
+        "profile": "p1",
+        "cooler": "c1",
+        "choice": "top",
+        "reopen": true,
+        "validMounts": [
+          "front",
+          "top"
+        ]
+      },
+      "expect": {
+        "mount": "top",
+        "status": "userConfirmed"
+      }
+    },
+    {
+      "id": "T17",
+      "name": "Incompatible replacement",
+      "given": {
+        "savedCooler": "c1",
+        "savedChoice": "top",
+        "currentCooler": "c2",
+        "validMounts": [
+          "front"
+        ]
+      },
+      "expect": {
+        "appliedSavedChoice": false
+      }
+    },
+    {
+      "id": "T18",
+      "name": "Clearance measured before radiator",
+      "given": {
+        "rawLengthMm": 350,
+        "overlapMm": [
+          30,
+          25
+        ],
+        "gpuMm": 310
+      },
+      "expect": {
+        "availableMm": 295,
+        "fits": false
+      }
+    },
+    {
+      "id": "T19",
+      "name": "Clearance already net",
+      "given": {
+        "netLengthMm": 320,
+        "radiatorAndFansMm": 55,
+        "gpuMm": 310
+      },
+      "expect": {
+        "availableMm": 320,
+        "fits": true
+      }
+    },
+    {
+      "id": "T20",
+      "name": "Known chassis conflict",
+      "given": {
+        "verifiedCase": "caseA",
+        "netLengthMm": 295,
+        "verifiedGpuMm": 310
+      },
+      "expect": {
+        "caseId": "caseA",
+        "gpuMm": 310,
+        "status": "conflict"
+      }
+    },
+    {
+      "id": "T21",
+      "name": "Known laptop profile",
+      "given": {
+        "kind": "laptop",
+        "product": "fixture-14",
+        "exactProfile": true
+      },
+      "expect": {
+        "wholeLaptop": true,
+        "geometry": "exact",
+        "desktopCase": false
+      }
+    },
+    {
+      "id": "T22",
+      "name": "Known laptop with missing asset",
+      "given": {
+        "kind": "laptop",
+        "product": "fixture-15",
+        "exactProfile": false,
+        "internalDiagonalIn": 15.6
+      },
+      "expect": {
+        "wholeLaptop": true,
+        "approximationLabel": true,
+        "displayedModel": "fixture-15"
+      }
+    },
+    {
+      "id": "T23",
+      "name": "Unknown laptop with external screen",
+      "given": {
+        "kind": "laptop",
+        "product": null,
+        "internalDiagonalIn": 14,
+        "aspect": [
+          16,
+          10
+        ],
+        "externalDiagonalIn": 27,
+        "cpuClass": "high"
+      },
+      "expect": {
+        "wholeLaptop": true,
+        "diagonalIn": 14,
+        "aspect": [
+          16,
+          10
+        ],
+        "approximationLabel": true
+      }
+    },
+    {
+      "id": "T24",
+      "name": "Laptop without dimensions",
+      "given": {
+        "kind": "laptop",
+        "product": null,
+        "display": null
+      },
+      "expect": {
+        "wholeLaptop": true,
+        "verifiedBrand": null,
+        "approximationLabel": true
+      }
+    },
+    {
+      "id": "T25",
+      "name": "Dual CPU rack",
+      "given": {
+        "kind": "rack",
+        "packages": 2
+      },
+      "expect": {
+        "desktopCase": false,
+        "cpuObjects": 2
+      }
+    },
+    {
+      "id": "T26",
+      "name": "Mini PC with high-end CPU",
+      "given": {
+        "kind": "miniPc",
+        "cpuClass": "high"
+      },
+      "expect": {
+        "desktopCase": false
+      }
+    },
+    {
+      "id": "T27",
+      "name": "Measured zero",
+      "given": {
+        "status": "ok",
+        "rpm": 0
+      },
+      "expect": {
+        "showZero": true,
+        "spinning": false
+      }
+    },
+    {
+      "id": "T28",
+      "name": "Missing RPM",
+      "given": {
+        "status": "missing",
+        "rpm": null
+      },
+      "expect": {
+        "showZero": false,
+        "spinning": false
+      }
+    },
+    {
+      "id": "T29",
+      "name": "Stale high load",
+      "given": {
+        "status": "stale",
+        "percent": 99
+      },
+      "expect": {
+        "loadRed": false,
+        "showStale": true
+      }
+    },
+    {
+      "id": "T30",
+      "name": "Temperature is not utilization",
+      "given": {
+        "temperatureC": 92,
+        "loadPercent": 14
+      },
+      "expect": {
+        "loadRed": false
+      }
+    },
+    {
+      "id": "T31",
+      "name": "Outdated inventory revision",
+      "given": {
+        "currentRevision": 8,
+        "incomingRevision": 7
+      },
+      "expect": {
+        "apply": false
+      }
+    },
+    {
+      "id": "T32",
+      "name": "Renderer recovery",
+      "given": {
+        "oldSession": "s1",
+        "activeSession": "s2",
+        "incomingSession": "s1"
+      },
+      "expect": {
+        "apply": false
+      }
+    },
+    {
+      "id": "T33",
+      "name": "Thermal zone without a physical association",
+      "given": {
+        "zone": "TZ00",
+        "confirmedOwner": null
+      },
+      "expect": {
+        "assignToCpu": false,
+        "assignToGpu": false
+      }
+    },
+    {
+      "id": "T34",
+      "name": "Unknown chassis and device kind",
+      "given": {
+        "kind": "unknown",
+        "chassis": null
+      },
+      "expect": {
+        "desktopCase": false,
+        "schematic": true
+      }
+    },
+    {
+      "id": "T35",
+      "name": "Hidden panel",
+      "given": {
+        "visible": false,
+        "telemetryActive": true
+      },
+      "expect": {
+        "animationFrames": 0,
+        "additionalCollectors": 0
+      }
+    },
+    {
+      "id": "T36",
+      "name": "Host unavailable",
+      "given": {
+        "webRuntimeAvailable": false
+      },
+      "expect": {
+        "monitoringActive": true,
+        "showInventoryFallback": true
+      }
+    },
+    {
+      "id": "T37",
+      "name": "Proposed load hysteresis",
+      "given": {
+        "policy": "proposed",
+        "loadPercent": [
+          89,
+          90,
+          90,
+          87,
+          84,
+          84
+        ]
+      },
+      "expect": {
+        "redAfterSample": [
+          false,
+          false,
+          true,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "id": "T38",
+      "name": "CPU and GPU share one cooling loop",
+      "given": {
+        "cpuPackages": 1,
+        "internalGpuCards": 1,
+        "confirmedSharedLoops": 1,
+        "routeKnown": false
+      },
+      "expect": {
+        "coolingLoops": 1,
+        "verifiedTubeRoute": false
+      }
+    }
+  ]
+}

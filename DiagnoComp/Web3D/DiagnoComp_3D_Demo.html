@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DiagnoComp · X-Ray 3D · Demo</title>
+<style>body{background:#070b10;margin:0;min-height:100vh;display:grid;align-items:center}main{width:min(100%,1040px);margin:auto}</style>
+</head>
+<body>
+<main>
+<div id="dc-xr-panel" lang="uz">
+  <div class="dc-window">
+    <div class="dc-stage">
+      <canvas role="img" aria-label="Shaffof korpusdagi kompyuterning uch o‘lchamli chizmasi. Sichqoncha bilan aylantiring yoki tugmalardan foydalaning."></canvas>
+      <div class="dc-tags" role="group" aria-label="Komponentni alohida ko‘rish">
+        <button data-part="aio" aria-label="Suyuqlik bilan sovitish tizimi">AIO</button>
+        <button data-part="cpu" aria-label="Protsessor va suv bloki">CPU</button>
+        <button data-part="gpu" aria-label="Videokarta">GPU</button>
+        <button data-part="ram" aria-label="Tezkor xotira">RAM</button>
+        <button data-part="psu" aria-label="Quvvat manbai">PSU</button>
+        <button data-part="ssd" aria-label="Disklar">SSD</button>
+      </div>
+      <div class="dc-back" hidden><button aria-label="Umumiy ko‘rinishga qaytish"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-left" aria-hidden="true" class="lucide lucide-arrow-left"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> Tizim</button><span aria-live="polite"></span></div>
+    </div>
+    <div class="dc-tools">
+      <div class="dc-demo" role="group" aria-label="GPU yuklamasi namunasi">
+        <span>GPU yuklamasi <span class="dc-light">· demo</span></span>
+        <div class="dc-choose">
+          <button data-hot="0" aria-pressed="false">Odatiy</button>
+          <button data-hot="1" aria-pressed="true">Yuqori</button>
+        </div>
+      </div>
+      <div class="dc-cam" role="group" aria-label="3D ko‘rinish">
+        <button data-cam="left" aria-label="Chapga aylantirish"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="rotate-ccw" aria-hidden="true" class="lucide lucide-rotate-ccw"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button>
+        <button data-cam="right" aria-label="O‘ngga aylantirish"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="rotate-cw" aria-hidden="true" class="lucide lucide-rotate-cw"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg></button>
+        <button data-cam="out" aria-label="Uzoqlashtirish"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="minus" aria-hidden="true" class="lucide lucide-minus"><path d="M5 12h14"></path></svg></button>
+        <button data-cam="in" aria-label="Yaqinlashtirish"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" aria-hidden="true" class="lucide lucide-plus"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button>
+        <button data-cam="fit" aria-label="Boshlang‘ich rakurs"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="scan" aria-hidden="true" class="lucide lucide-scan"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+#dc-xr-panel {container-type:inline-size; font: 14px/1.35 "Segoe UI",system-ui,sans-serif; color-scheme:dark; --dc-ice:#a5d7f3; --dc-hot:#ff8692; --dc-dim:#93a4b1; --dc-fg:#e4eef7; --dc-base:#070b10; --dc-line:#23303c}
+#dc-xr-panel * {box-sizing:border-box}
+#dc-xr-panel [hidden]{display:none!important}
+#dc-xr-panel .dc-window {background:var(--dc-base);color:var(--dc-fg);border-radius:14px;overflow:hidden}
+#dc-xr-panel .dc-stage {position:relative}
+#dc-xr-panel canvas {display:block;width:100%;height:clamp(282px,78cqw,590px);background:var(--dc-base);cursor:grab;touch-action:none;user-select:none}
+#dc-xr-panel canvas:active {cursor:grabbing}
+#dc-xr-panel button {font:inherit;font-weight:500;display:inline-flex;align-items:center;gap:6px;justify-content:center;background:transparent;color:#c3d1df;min-width:34px;min-height:34px;border:0;border-radius:7px;padding:6px 9px;cursor:pointer;transition:background .12s}
+#dc-xr-panel button:hover {background:#1b2834;color:#f4f8fb}
+#dc-xr-panel button:focus-visible {outline:2px solid var(--dc-ice);outline-offset:-2px}
+#dc-xr-panel button svg {width:16px;height:16px;stroke-width:1.7}
+#dc-xr-panel .dc-tags {position:absolute;inset:0;pointer-events:none}
+#dc-xr-panel .dc-tags button {font:500 13px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.06em;position:absolute;pointer-events:auto;min-width:48px;padding:4px 5px;color:var(--dc-ice);background:var(--dc-base)}
+#dc-xr-panel .dc-tags button:hover {background:#19232d}
+#dc-xr-panel .dc-tags button:is([data-part="aio"],[data-part="psu"]) {color:#cad7e2}
+#dc-xr-panel .dc-tags button[data-part="gpu"] {color:var(--dc-gpu)}
+#dc-xr-panel .dc-back {position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:12px;font-size:13px}
+#dc-xr-panel .dc-back button {border:1px solid var(--dc-line);background:#101820}
+#dc-xr-panel .dc-back span {color:var(--dc-dim)}
+#dc-xr-panel .dc-tools,#dc-xr-panel .dc-demo,#dc-xr-panel .dc-choose,#dc-xr-panel .dc-cam {display:flex;align-items:center}
+#dc-xr-panel .dc-tools {border-top:1px solid #1b2935;justify-content:space-between;padding:11px 15px;gap:10px;flex-wrap:wrap;background:#0c1219;font-size:13px}
+#dc-xr-panel .dc-demo {gap:14px;flex-wrap:wrap}
+#dc-xr-panel .dc-light {color:var(--dc-dim)}
+#dc-xr-panel .dc-choose {padding:2px;gap:2px;background:#070c12;border-radius:9px;border:1px solid var(--dc-line)}
+#dc-xr-panel .dc-choose button {min-height:30px;font-size:12px;color:var(--dc-dim);gap:7px}
+#dc-xr-panel .dc-choose button[aria-pressed=true] {background:#1d2a36;color:var(--dc-fg)}
+#dc-xr-panel .dc-choose button:before {content:"";width:6px;height:6px;background:var(--dc-ice);border-radius:50%}
+#dc-xr-panel .dc-choose button:last-child:before {background:var(--dc-hot)}
+#dc-xr-panel .dc-cam button:nth-child(3){margin-left:9px}
+#dc-xr-panel .dc-cam button:last-child{margin-left:7px}
+@media(pointer:coarse){#dc-xr-panel .dc-window button {min-width:44px;min-height:44px}}
+@container (max-width:580px) {
+  #dc-xr-panel .dc-tools {justify-content:center;padding:8px 10px;gap:5px}
+  #dc-xr-panel .dc-demo {justify-content:space-between;width:100%;gap:5px}
+  #dc-xr-panel .dc-cam {gap:8px}
+  #dc-xr-panel .dc-cam button {min-width:42px}
+}
+@container (max-width:499px) {
+  #dc-xr-panel canvas {height:102cqw}
+  #dc-xr-panel .dc-tags {display:flex;position:relative;justify-content:space-evenly;align-items:center;inset:auto;padding:0 3px 6px}
+  #dc-xr-panel .dc-tags button {position:static;min-width:42px;min-height:40px;padding:3px}
+  #dc-xr-panel .dc-back {left:8px;top:8px;gap:8px}
+  #dc-xr-panel .dc-demo {font-size:12px}
+}
+@container (max-width:350px){#dc-xr-panel .dc-choose button{padding:5px 6px}#dc-xr-panel .dc-light{display:block}}
+</style>
+<script>
+(()=>{
+const root=document.getElementById('dc-xr-panel');
+const $=s=>root.querySelector(s), $$=s=>[...root.querySelectorAll(s)];
+const cv=$('canvas'),ctx=cv.getContext('2d',{alpha:false});
+const sin=Math.sin,cos=Math.cos,PI=Math.PI,T=2*PI,abs=Math.abs;
+const limit=(a,l,h)=>Math.min(h,Math.max(l,a));
+const mix=(a,b,k)=>a+(b-a)*k, span=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+const add=(v,u)=>v.map((a,i)=>a+u[i]);
+const parts={
+ case:{name:'Korpus',center:[222,229,103],size:[446,474,206],tone:0},
+ board:{name:'Ona plata',center:[203,237,29],size:[310,307,38],tone:0},
+ aio:{name:'Suyuqlik bilan sovitish',center:[218,112,109],size:[365,235,148],tone:0,anchor:[139,39,157]},
+ fans:{name:'Korpus ventilyatorlari',center:[218,229,103],size:[420,412,144],tone:0},
+ cpu:{name:'Protsessor va suv bloki',center:[184,177,67],size:[96,96,70],tone:1,anchor:[176,177,99]},
+ ram:{name:'Tezkor xotira',center:[265,177,63],size:[56,132,49],tone:1,anchor:[278,155,86]},
+ gpu:{name:'Videokarta',center:[204,302,113],size:[364,110,83],tone:2,anchor:[102,301,157]},
+ psu:{name:'Quvvat manbai',center:[110,400,104],size:[162,75,149],tone:0,anchor:[58,401,181]},
+ ssd:{name:'Saqlash qurilmalari',center:[314,399,89],size:[123,65,113],tone:1,anchor:[327,414,146]},
+ wire:{name:'Kabellar',center:[220,227,104],size:[416,410,159],tone:0}
+};
+// Assemble real XYZ paths once. Each drawing batch carries a local normal and a depth key.
+let part,world=(x,y,z)=>[x,y,z],batch,detail=0;
+let raw=[],batches=[];
+function basis(o,u,v,n,fn) {
+ const former=world;
+ world=(x,y,z)=>former(o[0]+x*u[0]+y*v[0]+z*n[0],o[1]+x*u[1]+y*v[1]+z*n[1],o[2]+x*u[2]+y*v[2]+z*n[2]);
+ fn();world=former;
+}
+const XY=(x,y,z,fn)=>basis([x,y,z],[1,0,0],[0,1,0],[0,0,1],fn);
+const YZ=(x,y,z,fn)=>basis([x,y,z],[0,0,-1],[0,1,0],[1,0,0],fn);
+const XZ=(x,y,z,fn)=>basis([x,y,z],[1,0,0],[0,0,-1],[0,1,0],fn);
+function layer(x,y,z,side=0) {
+ const o=world(x,y,z),d=world(x,y,z+1);
+ batch={o,n:d.map((a,i)=>a-o[i]),part,side,items:[],key:0};
+ batches.push(batch);
+}
+function fine(fn){const old=detail;detail=1;fn();detail=old}
+function draw(paths,a=.5,w=.8,fill=0,tint=0,closed=false) {
+ const from=raw.length/3;
+ for (const path of paths) {
+  if(raw.length>from*3)raw.push(NaN,0,0);
+  for(const [x,y,z] of path)raw.push(...world(x,y,z));
+ }
+ batch.items.push({from,to:raw.length/3,a,w,fill,tint,closed,detail});
+}
+const line=(p,...s)=>draw([p],...s);
+const face=(p,a=.6,w=.8,f=.4,t=.035)=>draw([p],a,w,f,t,true);
+const plane=(p,z)=>p.map(([x,y])=>[x,y,z]);
+const rect=(x,y,w,h,r=0)=>r>0?[[x+r,y],[x+w-r,y],[x+w,y+r],[x+w,y+h-r],[x+w-r,y+h],[x+r,y+h],[x,y+h-r],[x,y+r]]:[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+const plate=(x,y,z,w,h,r=0,...s)=>face(plane(rect(x,y,w,h,r),z),...s);
+const arc=(x,y,z,r,n=32,from=0,to=T)=>span(n+1,i=>[x+r*cos(mix(from,to,i/n)),y+r*sin(mix(from,to,i/n)),z]);
+const circle=(x,y,z,r,a=.55,w=.75,f=.25,t=.05,n=32)=>face(arc(x,y,z,r,n),a,w,f,t);
+const stitch=(p,z1,z2)=>p.map(([x,y])=>[[x,y,z1],[x,y,z2]]);
+function extrude(p,z,d,a=.58,w=.8,f=.46,t=.045){
+ const top=z+d;
+ face(plane(p,z),a*.52,w,.12,t*.4);
+ draw(stitch(p,z,top),a*.68,w);
+ face(plane(p,top),a,w,f,t);
+}
+function box(x,y,z,w,h,d,r=0,...s) {extrude(rect(x,y,w,h,r),z,d,...s)}
+function block(x,y,z,w,h,d,r=0,...s) {layer(x+w/2,y+h/2,z+d*.5);box(x,y,z,w,h,d,r,...s)}
+function bolt(x,y,z,r=2.2,a=.75) {
+ circle(x,y,z,r*1.48,a*.55,.64,.78,.09,12);
+ circle(x,y,z,r,a,.8,.75,.07,12);
+ fine(()=>draw([[[x-r*.6,y,z],[x+r*.6,y,z]],[[x,y-r*.6,z],[x,y+r*.6,z]]],a,.6));
+}
+function bolts(x,y,z,w,h,r,a){
+ for(const u of [x,x+w])for(const v of [y,y+h])bolt(u,v,z,r,a);
+}
+function barrel(x,y,z,r,d,a=.55,w=.8,n=40) {
+ circle(x,y,z,r,a*.6,w,.3,.025,n);
+ draw(span(8,i=>{const u=x+r*cos(i*T/8),v=y+r*sin(i*T/8);return [[u,v,z],[u,v,z+d]]}),a*.4,.6);
+ circle(x,y,z+d,r,a,w,.65,.095,n);
+}
+function bez(points,n=18){
+ const [a,b,c,d]=points;
+ return span(n+1,i=>{const t=i/n,s=1-t;return a.map((v,j)=>v*s*s*s+3*b[j]*s*s*t+3*c[j]*s*t*t+d[j]*t*t*t)});
+}
+function tube(points,r,lines=7,alpha=.55,bands=0) {
+ // Parallel cross-sections track the tube centreline.
+ const frame=points.map((p,i)=>{
+  const next=points[Math.min(points.length-1,i+1)],prev=points[Math.max(0,i-1)];
+  const [dx,dy,dz]=next.map((a,j)=>a-prev[j]),l=Math.hypot(dx,dy)||1,h=Math.hypot(dx,dy,dz)||1;
+  return t=>[p[0]+r*(-dy/l*cos(t)-dx*dz/(h*l)*sin(t)),p[1]+r*(dx/l*cos(t)-dy*dz/(h*l)*sin(t)),p[2]+r*l/h*sin(t)];
+ });
+ face([...frame.map(f=>f(0)),...frame.map(f=>f(PI)).reverse()],alpha,.86,.75,.045);
+ draw(span(lines,i=>frame.map(f=>f((i+1)*T/lines))),alpha*.52,.6);
+ if(bands)fine(()=>draw(frame.filter((_,i)=>i%bands===0).map(f=>span(9,j=>f(T*j/8))),alpha*.62,.54));
+}
+// Three-dimensional fan rings and swept, contoured blades.
+function fan(x,y,z,D,depth,phase=0,open=false) {
+ XY(x,y,z,()=>{
+  const s=D/2,R=s*(open?.986:.932);
+  layer(0,0,-depth*.46);
+  if(!open){
+   box(-s,-s,-depth,D,D,depth,D*.068,.69,.92,.085,.018);
+   plate(-s+1.8,-s+1.8,-.4,D-3.6,D-3.6,D*.066,.38,.75,0,0);
+   for(const u of [-1,1])for(const v of [-1,1]){
+    const k=s*.86;
+    line([[u*s,v*(s-20),0],[u*(s-16),v*(s-16),0],[u*(s-20),v*s,0]],.47,.76);
+    bolt(u*k,v*k,.25,2.7,.88);
+   }
+  }
+  circle(0,0,-depth,R,.52,.78,.4,.04,64);
+  circle(0,0,-depth+1,R*.93,.32,.76,.42,.01,64);
+  draw(span(12,i=>{const a=i*T/12;return [[R*cos(a),R*sin(a),-depth],[R*cos(a),R*sin(a),0]]}),.27,.62);
+  for(let i=0;i<4;i++){
+   const u=phase+T*i/4;
+   line([[0,0,-depth+2],[R*.68*cos(u+.15),R*.68*sin(u+.15),-depth+2],[R*cos(u+.25),R*sin(u+.25),-depth+2]],.3,2.1)
+  }
+  circle(0,0,0,R,.9,1,.7,.018,72);
+  circle(0,0,.1,R*.965,.54,.6,.24,.012,72);
+  const count=open?10:9;
+  for(let i=0;i<count;i++){
+   const a=phase+i*T/count;
+   const section=(t,v)=>{
+    const angle=a-.09-.16*sin(t*PI)+.65*t*t+v*(.62-.115*t);
+    const r=R*(.222+.713*t-.032*v*v*t*t);
+    return [r*cos(angle),r*sin(angle),-2-depth*.31*v+1.8*sin(PI*t)];
+   };
+   const edge=v=>span(12,j=>section(j/11,v));
+   const blade=[...edge(0),...span(5,j=>section(1,(j+1)/6)),...edge(1).reverse()];
+   face(blade,.49,.65,.45,.092);
+   line(edge(0),.64,.91);
+   face([...edge(0),...edge(.17).reverse()],0,0,0,.097);
+   fine(()=>line(edge(.05),.31,.7));
+  }
+  barrel(0,0,-depth*.81,R*.265,depth*.81+1,.77,.92);
+  circle(0,0,1.1,R*.22,.53,.68,.77,.067);
+  circle(0,0,1.25,R*.046,.53,.63,.53,.068,16);
+ });
+}
+// Chamfered chassis, window perimeter, standoffs and feet.
+part='case';
+for(const z of [0,198]){
+ layer(222,228,z+4);
+ box(0,0,z,444,456,8,15,.73,1.12,.016,.002);
+ plate(3,3,z+8,438,450,13,.39,.66,0,0);
+ plate(14,15,z+8,416,426,8,.65,.84,0,0);
+ for(const [x,y] of [[18,19],[426,19],[18,437],[426,437]]){
+  barrel(x,y,z+5,7.8,4,.86,.85,24);bolt(x,y,z+9,3.75,.95);
+ }
+ for(const u of [0,1]){
+  const y=u?441:2;
+  plate(19,y,z+8,406,13,3,.46,.59,.15,.078);
+  for(const x of [54,151,285,382]){
+   box(x,y-1,z+7,12,16,2,1,.45,.69,.24,.072);
+   bolt(x+6,y+7,z+9,1.3,.72);
+  }
+  plate(203,y+4,z+8.5,38,5,1,.54,.82,.38,.01);
+ }
+}
+for(const [x,y] of [[0,0],[429,0],[0,441],[429,441]]){
+ block(x,y,0,15,15,206,3,.62,.85,.25,.08);
+}
+for(const x of [0,436]){
+ YZ(x,0,206,()=>{
+  layer(103,228,4);
+  box(0,0,0,206,456,8,15,.58,.95,.015,.006);
+  plate(15,15,8,176,426,7,.61,.91,0,0);
+  for(const u of [17,180])for(const v of [27,421])bolt(u,v,8,2.7,.82);
+ });
+}
+for(const y of [8,441]){
+ XZ(0,y,206,()=>{
+  layer(222,103,2);
+  box(8,6,0,428,194,6,12,.35,.72,.015,.018);
+  plate(28,26,6,388,151,9,.35,.76,0,0);
+  for(const x of [18,426])for(const v of [24,179])bolt(x,v,6,2,.66);
+ });
+}
+for(const x of [23,370])for(const z of [9,155]){
+ layer(x+24,464,z+20);
+ extrude([[x,456],[x+51,456],[x+44,470],[x+7,470]],z,42,.79,1,.6,.094);
+ box(x+7,470,z,37,2,42,1,.68,.73,.51,.086);
+}
+YZ(16,0,206,()=>{
+ layer(104,288,0);
+ for(let i=0;i<8;i++){
+  plate(46,229+i*15,0,117,12,2,.49,.69,.45,.024);
+  fine(()=>draw(span(13,k=>[[57+k*7.2,231+i*15,0],[57+k*7.2,239+i*15,0]]),.32,.57));
+  bolt(51,235+i*15,0,1.9,.67);
+ }
+});
+part='fans';
+YZ(33,0,206,()=>fan(102,144,0,123,17,.32));
+YZ(430,0,206,()=>{
+ for(let i=0;i<3;i++)fan(102,94+134*i,0,132,23,.27*i);
+});
+part='board';
+block(30,58,9,370,377,6,6,.22,.68,.35,.02);
+for(const [x,y] of [[74,83],[320,83],[348,150],[349,192],[214,390],[329,377]]){
+ layer(x+14,y+10,16);
+ plate(x,y,16,39,18,7,.39,.77,.7,.01);
+ plate(x+2,y+2,16,35,14,6,.26,.7,0,0);
+}
+block(54,87,21,285,305,4,5,.58,.86,.7,.055);
+layer(197,228,26);
+plate(58,91,25,277,296,4,.36,.71,.15,.018);
+// Circuit runs, pad banks and plated through-holes.
+let seed=373;
+const random=()=>((seed=seed*16807%2147483647)/2147483647);
+fine(()=>{
+ const runs=[];
+ for(let i=0;i<75;i++){
+  const x=67+random()*237,y=96+random()*218,dx=8+random()*26,dy=6+random()*44;
+  runs.push([[x,y,26],[x,y+dy,26],[x+dx*.5,y+dy+dx*.5,26],[x+dx,y+dy+dx*.5,26]]);
+ }
+ draw(runs,.22,.52);
+ for(let i=0;i<135;i++){
+  const x=64+random()*260,y=97+random()*275;
+  plate(x,y,26,2.2+random()*4,3+random()*4,0,.4,.58,.42,.082);
+ }
+});
+for(const x of [61,156,332])for(const y of [94,248,383])bolt(x,y,26,2.5,.74);
+for(const [x,y,n,vertical] of [[134,121,9,false],[118,142,8,true],[135,229,6,false],[309,138,8,true],[74,352,13,false]]){
+ layer(x,y,31);
+ for(let i=0;i<n;i++){
+  const u=x+(vertical?0:i*11),v=y+(vertical?i*11:0);
+  if(i%4===1)box(u-3,v-3,27,6,7,4,.7,.59,.67,.67,.15);
+  else barrel(u,v,27,3.25,6,.58,.61,12);
+ }
+}
+layer(80,168,44);
+box(58,108,27,50,113,26,5,.74,.88,.79,.10);
+extrude([[60,109],[74,109],[106,140],[106,219],[89,219],[60,191]],53,4,.62,.76,.54,.06);
+for(let i=0;i<6;i++)line([[62+i*6,122+i*6,58],[62+i*6,164+i*6,58],[70+i*6,172+i*6,58]],.38,.68);
+line([[60,181,58],[93,212,58],[103,212,58]],.79,1.13);
+layer(180,108,34);
+for(let i=0;i<7;i++){
+ const x=121+i*14;
+ extrude([[x,97],[x+10,97],[x+25,115],[x+15,115]],27,12,.66,.76,.67,.17);
+}
+for(const [x,y,w] of [[72,242,175],[70,290,207],[70,332,199],[71,367,135]]){
+ layer(x+w*.5,y,32);
+ box(x,y,26,w,8,8,1,.55,.73,.71,.046);
+ plate(x+3,y+3,34,w-7,2,.4,.69,.62,.48,.064);
+ fine(()=>draw(span(Math.floor(w/3)-4,i=>[[x+5+i*3,y+2,34],[x+5+i*3,y+6,34]]),.46,.49));
+}
+layer(293,291,39);
+box(264,254,27,60,81,15,6,.63,.73,.83,.095);
+draw(span(11,i=>[[266,262+i*6,42],[288,262+i*6,42],[304,273+i*6,42]]),.49,.78);
+layer(175,225,35);
+box(135,218,26,78,14,7,3,.62,.8,.66,.055);
+bolt(140,225,33,1.7,.69);bolt(208,225,33,1.7,.69);
+for(const x of [76,109,142,175,208,241,274,307]){
+ layer(x,382,35);box(x,377,26,20,9,9,1,.51,.67,.6,.14);
+ fine(()=>draw(span(7,i=>[[x+2+i*2.5,379,35],[x+2+i*2.5,384,35]]),.46,.65));
+}
+part='cpu';
+XY(184,177,0,()=>{
+ layer(0,0,36);
+ box(-34,-34,27,68,68,7,3,.46,.79,.52,.065);
+ box(-22,-22,34,44,44,3,1,.76,.77,.78,.09);
+ fine(()=>{
+  for(const a of [-1,1])draw(span(17,i=>[[-19+i*2.34,23*a,35],[-19+i*2.34,29*a,35]]),.65,.57);
+ });
+ for(const u of [-1,1])for(const v of [-1,1]){
+  barrel(u*42,v*42,27,3.8,39,.66,.68,16);
+  extrude([[17,23],[23,17],[46,39],[46,44],[44,46],[39,46]].map(([x,y])=>[x*u,y*v]),60,6,.73,.86,.81,.145);
+  bolt(42*u,42*v,67,3.2,.87);
+ }
+ layer(0,0,73);
+ box(-31,-31,38,62,62,43,10,.81,.98,.48,.074);
+ for(const z of [47,55,74])plate(-31,-31,z,62,62,10,.4,.65,0,0);
+ box(-32,-32,81,64,64,14,11,.98,1.15,.73,.14);
+ plate(-29,-29,95.2,58,58,10,.84,.74,.68,.08);
+ plate(-25,-25,95.5,50,50,8,.74,1,.72,.037);
+ plate(-23,-23,96,46,46,7,.31,.56,.46,.023);
+ fine(()=>{
+  for(const k of [-1,1])line([[k*18,0,96],[k*3,0,96]],.25,.65);
+  circle(0,0,96,2.35,.37,.6,.14,.02,16);
+ });
+});
+part='ram';
+for(let j=0;j<4;j++){
+ const x=240+15*j;
+ layer(x,177,41);
+ box(x-4.5,109,26,9,136,10,1,.56,.7,.61,.057);
+ for(const y of [108,239])box(x-4.5,y,35,9,7,7,.7,.64,.68,.53,.12);
+ if(j===1)continue;
+ layer(x,177,63);
+ box(x-1,112,35,2,130,46,.6,.72,.76,.64,.18);
+ for(const dx of [-3.2,3.2])YZ(x+dx,0,85,()=>{
+  plate(4,113,0,39,127,2,.65,.76,.52,.1);
+  for(let k=0;k<8;k++)plate(12,117+15*k,0,18,10,1,.46,.68,.78,.135);
+  draw([[[7,115,0],[7,160,0],[12,169,0],[12,205,0],[7,216,0],[7,237,0]]],.73,.72);
+ });
+ layer(x,177,82);
+ box(x-3.3,113,77,6.6,126,7,1.6,.96,.91,.68,.29);
+ plate(x-1.65,117,84,3.3,115,.8,.79,.69,.36,.094);
+ for(const y of [121,188,227])box(x-3.7,y,78,7.4,4.5,7,.4,.73,.66,.57,.11);
+}
+part='aio';
+XZ(0,45,190,()=>{
+ layer(215,85,-14);
+ box(31,20,-26,366,129,24,5,.62,.98,.23,.055);
+ for(let i=0;i<3;i++){
+  const x=35+120*i;
+  box(x,22,-24,118,124,24,4,.64,.86,.2,.063);
+  fine(()=>draw(span(43,j=>[[x+5+j*2.55,22,-21],[x+5+j*2.55,22,-3]]),.47,.52));
+  bolts(x+5,27,0,108,114,1.9,.88);
+  fan(x+59,84,18,117,17,.38*i);
+ }
+});
+for(let i=0;i<2;i++){
+ const x=336+21*i;
+ XZ(x,63,125,()=>{layer(0,0,5);barrel(0,0,0,7,17,.7,.85,20);for(const d of [4,7,13])circle(0,0,d,7.2,.72,.68,.08,.018,20)});
+ const a=[206+11*i,202-9*i,81-i*10],b=[x,137,125];
+ layer(289,195,117+2*i);
+ const pipe=bez([a,[237+10*i,261+10*i,136],[x,253+15*i,133],b],42);
+ pipe.push(...span(14,k=>[x,137-(k+1)*4.18,125]));
+ tube(pipe,5.5,7,.76,1);
+ tube(bez([a,a,pipe[4],pipe[5]],7),7.25,8,.84,2);
+}
+// GPU, vertical mounting bracket, PCB, fin stacks, contacts and shroud.
+part='gpu';
+layer(204,301,78);
+box(34,257,74,336,84,4,3,.77,.9,.67,.13);
+box(40,261,69,322,77,4,4,.71,.8,.69,.086);
+plate(48,267,69,304,65,5,.49,.7,.29,.04);
+for(const x of [52,130,260,349])for(const y of [267,330])bolt(x,y,69,1.9,.83);
+for(let i=0;i<3;i++){
+ const x=55+102*i;
+ for(let j=0;j<5;j++)line([[x+8*j,316,69],[x+20+8*j,284,69],[x+29+8*j,284,69]],.5,.78);
+}
+layer(137,345,76);
+box(67,341,75,126,9,2,1,.66,.67,.81,.125);
+draw(span(62,i=>[[69+1.98*i,343,77],[69+1.98*i,349,77]]),.89,.83);
+YZ(27,0,155,()=>{
+ layer(43,301,3);box(0,251,0,87,100,4,3,.76,.85,.43,.08);
+ for(let k=0;k<3;k++){
+  box(11,262+k*28,-3,24,10,7,1,.76,.74,.75,.052);
+  plate(15,265+k*28,4,16,4,.8,.65,.65,.76,.08);
+ }
+ draw(span(11,i=>[[44,262+i*7,4],[76,262+i*7,4]]),.75,1.25);
+ bolts(6,257,4,75,87,2,.85);
+});
+for(const x of [44,155,266]){
+ layer(x+51,301,101);
+ box(x,262,78,100,78,44,3,.54,.7,.35,.048);
+ const blades=span(38,i=>x+2.5+i*2.54);
+ draw(blades.map(u=>[[u,263,80],[u,263,122],[u,339,122],[u,339,80]]),.44,.56);
+ fine(()=>draw(blades.map(u=>[[u,265,81],[u,337,81]]),.32,.56));
+}
+for(const y of [270,279,323,332]){
+ layer(358,y,106);
+ tube(bez([[339,y,84],[393,y,84],[392,y,116],[344,y,119]],14),2.1,4,.77);
+}
+layer(204,301,127);
+extrude([[37,257],[53,252],[146,252],[151,255],[252,255],[257,252],[359,252],[375,266],[375,335],[363,348],[256,348],[251,345],[153,345],[147,348],[51,348],[37,337]],120,13,.81,1,.48,.088);
+for(const k of [-1,1]){
+ const y=k===-1?252:348;
+ layer(204,y,143);
+ extrude([[35,17],[51,0],[147,0],[154,3],[249,3],[259,0],[359,0],[376,16],[376,28],[345,28],[322,7],[282,7],[257,26],[249,26],[225,7],[182,7],[158,26],[150,26],[126,7],[81,7],[60,27],[35,27]].map(([x,v])=>[x,y-v*k]),132,20,.92,.99,.72,.155);
+ line([[36,y-k*22,152],[56,y-k*22,152],[77,y-k*4,152],[128,y-k*4,152],[151,y-k*21,152],[157,y-k*21,152],[180,y-k*4,152],[228,y-k*4,152],[249,y-k*21,152],[256,y-k*21,152],[281,y-k*4,152],[324,y-k*4,152],[347,y-k*23,152],[375,y-k*23,152]],.63,.76);
+ for(const x of [43,154,251,368])bolt(x,y-17*k,152,2,.88);
+ for(const x of [71,166,270,322])face([[x,y,152],[x+9,y,152],[x+15,y-6*k,152],[x+5,y-6*k,152]],.79,.74,.4,.25);
+}
+for(const x of [36,356]) {
+ layer(x+6,300,140);
+ box(x,270,131,17,60,17,4,.75,.83,.57,.11);
+ draw(span(6,i=>[[x+2+i*2.45,275,149],[x+2+i*2.45,325,149]]),.62,.61)
+}
+for(const x of [152,253]){
+ layer(x,300,141);box(x-4,272,132,8,56,13,2,.68,.76,.62,.11);
+ for(const u of [x-2,x+2])line([[u,274,145],[u,326,145]],.67,.74);
+}
+for(let i=0;i<3;i++)fan(102+101*i,300,155,93,20,.07+i*.4,true);
+layer(367,267,104);
+box(359,258,85,18,19,36,2,.78,.84,.63,.13);
+fine(()=>draw(span(8,i=>[[363,261,89+i*4],[377,261,89+i*4]]),.67,.66));
+// Power supply and two removable drive trays.
+part='psu';
+block(30,363,32,160,74,146,5,.76,.97,.63,.062);
+layer(110,400,179);
+box(33,365,176,154,70,4,4,.76,.88,.83,.091);
+plate(41,369,180,138,62,2,.79,.89,.87,.012);
+bolts(37,371,181,146,58,1.7,.87);
+const cells=[];
+for(let j=0;j<12;j++)for(let i=0;i<24;i++){
+ const x=44+i*5.5+(j%2)*2.75,y=373+j*4.8;
+ cells.push(span(6,k=>[x+2.85*cos(T*k/6+PI/6),y+2.85*sin(T*k/6+PI/6),180]));
+}
+draw(cells,.51,.53,0,0,true);
+YZ(190,0,178,()=>{
+ layer(74,400,0);plate(4,367,0,139,66,4,.73,.77,.55,.072);
+ plate(12,373,0,122,24,2,.36,.71,.65,.04);
+ draw(span(42,i=>[[14+2.75*i,402,0],[14+2.75*i,416,0]]),.6,.56);
+});
+part='ssd';
+for(let i=0;i<2;i++){
+ const y=373+32*i;
+ block(260,y,39,111,22,102,3,.58,.86,.54,.074);
+ layer(315,y+11,142);
+ box(265,y+2,141,101,18,3,2,.83,.84,.69,.14);
+ plate(274,y+5,144,77,12,1,.59,.65,.71,.023);
+ plate(279,y+10,144,16,2,.6,.76,.62,.38,.19);
+ bolts(269,y+6,144,92,10,1.25,.85);
+ XZ(260,y,141,()=>{
+  layer(56,50,0);
+  plate(6,5,0,99,92,4,.58,.8,.44,.065);
+  plate(21,17,0,69,53,2,.47,.7,.26,.055);
+  bolts(12,11,0,87,78,2,.68);
+  draw(span(12,k=>[[30+k*3,50,0],[30+k*3,63,0]]),.46,.8);
+ });
+}
+part='wire';
+layer(371,222,77);
+for(let i=0;i<8;i++){
+ const path=bez([[329,157+i*4,51],[375,157+i*4,82],[375+i*3,209+i*3,47],[375+i*3,276,28]],26);
+ line(path,.55,1.25);
+}
+layer(392,320,95);
+for(let i=0;i<7;i++){
+ const q=384+i*3.3,z=90+i*4;
+ const path=bez([[376,265,z],[q+5,265,z],[q,284,z],[q,312,z]],17);
+ path.push(...bez([[q,312,z],[q,368,112],[340+i*4,348,88],[333+i*4,376,43]],21));
+ line(path,.61,1.23);
+}
+layer(230,367,53);
+for(let i=0;i<9;i++){
+ line(bez([[190,393+i*3,57+i*2],[234,393+i*3,73],[210+i*4,336,27],[252+i*3,335,18]],19),.46,1.15);
+}
+for(let i=0;i<5;i++){
+ layer(124,94,46);line(bez([[115+i*4,60,79],[114+i*4,96,54],[96+i*4,76,43],[106+i*4,98,29]],15),.64,1.22);
+}
+const xyz=new Float32Array(raw),screen=new Float32Array(raw.length/3*2);
+raw=null;
+const groups=Object.keys(parts);
+const palette=[
+ ['#bfd4e7','#060b11','#a7c4dc'],
+ ['#99d9ff','#050e16','#75caff'],
+ ['#ff707f','#14080e','#f9475e']
+];
+const tagButtons=$$('.dc-tags button'),home=[.355,.152],angles={gpu:[.41,-.33],ram:[.94,-.32],psu:[.55,-.29],cpu:[.39,-.25],ssd:[.55,-.36],aio:[.38,.36]};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let W=0,H=0,ratio=1,focus='',hot=true,frame=0,anim=null,stop=false;
+let yaw=home[0],pitch=home[1],zoom=1,focusAmount=0,items=[],tagTargets=[],canWheel=false;
+const ease=t=>t*t*(3-2*t);
+const paletteId=key=>key==='gpu'&&!hot?1:parts[key].tone;
+const tags=$('.dc-tags'),back=$('.dc-back');
+function render(){
+ const sx=sin(yaw),cx=cos(yaw),sy=sin(pitch),cy=cos(pitch);
+ const {center,size}=parts[focus||'case'],pc=parts.case.center;
+ const [ox,oy,oz]=pc.map((v,i)=>mix(v,center[i],focusAmount));
+ const kx=sx*cy,ky=sy,kz=cx*cy,hx=-sx*sy,hy=cy,hz=-cx*sy;
+ const small=W<500;
+ const wide=Math.min(W-(small?18:137),H*1.05),high=H-(small?22:32);
+ const viewW=mix(wide,W*(small?.90:.865),focusAmount),viewH=mix(high,H-(small?91:104),focusAmount);
+ const sizeX=abs(cx)*size[0]+abs(sx)*size[2];
+ const sizeY=abs(hx)*size[0]+abs(hy)*size[1]+abs(hz)*size[2];
+ const focusScale=Math.min(viewW/sizeX,viewH/sizeY)*.981;
+ const baseScale=Math.min(wide/490,high/518);
+ const scale=Math.exp(mix(Math.log(baseScale),Math.log(focusScale),focusAmount))*zoom;
+ const dx=W/2,dy=H/2+(small?15:9)*focusAmount,inv=1/(1940-500*focusAmount);
+ const project=([x,y,z])=>{
+  x-=ox;y-=oy;z-=oz;
+  const d=kx*x+ky*y+kz*z,q=scale/(1-d*inv);
+  return [dx+(x*cx-z*sx)*q,dy+(hx*x+hy*y+hz*z)*q,d];
+ };
+ // Project immutable points only after the camera or the component state changes.
+ const moving=!!anim||dragging;
+ const reducedDetail=moving&&scale<1.9;
+ const ctxWidth=limit(Math.sqrt(scale)*.94,.82,1.63);
+ const fadeRest=1-ease(limit(focusAmount*1.64,0,1));
+ ctx.setTransform(ratio,0,0,ratio,0,0);
+ ctx.fillStyle='#070b10';ctx.fillRect(0,0,W,H);
+ ctx.lineJoin='round';ctx.lineCap='round';
+ items.length=0;
+ for(const g of batches) {
+  const isOther=focus&&g.part!==focus;
+  if(isOther&&fadeRest===0)continue;
+  const [x,y,z]=g.o,[nx,ny,nz]=g.n;
+  const norm=kx*nx+ky*ny+kz*nz;
+  const [mx,my,mz]=parts[g.part].center;
+  const blend=['gpu','board','ram','cpu','psu','ssd'].includes(g.part)?Math.pow(Math.abs(kz),3):0;
+  g.key=kx*mix(x,mx,blend)+ky*mix(y,my,blend)+kz*z;
+  g.norm=norm;
+  g.depth=kx*(x-ox)+ky*(y-oy)+kz*(z-oz);
+  g.opacity=isOther?fadeRest:1;
+  items.push(g);
+ }
+ items.sort((a,b)=>a.key-b.key);
+ for(const group of items){
+  const p=palette[paletteId(group.part)];
+  const near=limit(.93+group.depth*.0014,.56,1.13);
+  const strength=group.opacity*near*(group.part==='case'?.91:group.part==='board'?.78:1);
+  for(const item of group.items){
+   if(reducedDetail&&item.detail)continue;
+   ctx.beginPath();
+   let lift=true;
+   for(let i=item.from;i<item.to;i++){
+    const j=i*3;
+    if(Number.isNaN(xyz[j])){if(item.closed)ctx.closePath();lift=true;continue}
+    const x=xyz[j]-ox,y=xyz[j+1]-oy,z=xyz[j+2]-oz;
+    const q=scale/(1-(kx*x+ky*y+kz*z)*inv);
+    const u=dx+(x*cx-z*sx)*q,v=dy+(hx*x+hy*y+hz*z)*q;
+    if(lift){ctx.moveTo(u,v);lift=false}else ctx.lineTo(u,v);
+   }
+   if(item.closed)ctx.closePath();
+   if(item.fill){
+    ctx.fillStyle=p[1];ctx.globalAlpha=item.fill*group.opacity;
+    ctx.fill();
+   }
+   if(item.tint){
+    ctx.fillStyle=p[2];ctx.globalAlpha=Math.min(.8,item.tint*strength);
+    ctx.fill();
+   }
+   if(item.a){
+    ctx.strokeStyle=p[0];ctx.globalAlpha=Math.min(1,item.a*strength);
+    ctx.lineWidth=Math.max(.42,item.w*ctxWidth);ctx.stroke();
+   }
+  }
+ }
+ ctx.globalAlpha=1;
+ tagTargets=[];
+ if(!focus){
+  const markers=tagButtons.map(button=>{
+   const id=button.dataset.part,[x,y]=project(parts[id].anchor);
+   return {id,button,x,y}
+  });
+  tagTargets=markers;
+  if(!small) {
+   let left,right;
+   if(abs(sx)<.67&&cx>0){
+    left=markers.filter(m=>['cpu','gpu','psu'].includes(m.id));
+    right=markers.filter(m=>!left.includes(m));
+   }else{
+    const sorted=markers.slice().sort((a,b)=>a.x-b.x);
+    left=sorted.slice(0,3);right=sorted.slice(3);
+   }
+   for(const [list,sign] of [[left,1],[right,-1]]){
+    list.sort((a,b)=>a.y-b.y);
+    list.forEach(({id,button,x,y},i)=>{
+     const u=sign>0?8:W-8-button.offsetWidth;
+     const at=[.163,.497,.831][i]*H;
+     const v=limit(mix(at,y,.36),at-H*.08,at+H*.08);
+     button.style.left=u+'px';button.style.top=(v-button.offsetHeight/2)+'px';
+     const start=sign>0?u+button.offsetWidth: u;
+     if(x<start&&sign>0||x>start&&sign<0||y<0||y>H)return;
+     const len=abs(x-start),elbow=Math.min(len*.23,Math.max(9,(W-490*scale)*.5-64));
+     const color=palette[paletteId(id)][0];
+     ctx.lineWidth=.84;ctx.strokeStyle=color;ctx.globalAlpha=.77;
+     ctx.beginPath();ctx.moveTo(start,v);ctx.lineTo(start+sign*elbow,v);ctx.lineTo(x,y);ctx.stroke();
+     ctx.globalAlpha=.38;ctx.beginPath();ctx.arc(x,y,5.1,0,T);ctx.stroke();
+     ctx.globalAlpha=1;ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,2.45,0,T);ctx.fill();
+    });
+   }
+  }
+ }
+}
+function update(){
+ if(!frame&&!stop&&!document.hidden)frame=requestAnimationFrame(step);
+}
+function step(now){
+ frame=0;
+ if(anim){
+  const t=limit((now-anim.start)/anim.ms,0,1),u=ease(t);
+  yaw=mix(anim.y,anim.yy,u);pitch=mix(anim.p,anim.pp,u);
+  zoom=mix(anim.z,anim.zz,u);focusAmount=mix(anim.f,anim.ff,u);
+  if(t===1){const done=anim.done;anim=null;if(done)done()}
+  else update();
+ }
+ if(W>0&&H>0)render();
+}
+function fly(y,p,z,f=focusAmount,done,ms=370){
+ const diff=Math.atan2(sin(y-yaw),cos(y-yaw));
+ anim={start:performance.now(),ms:reduced.matches?.01:ms,y:yaw,yy:yaw+diff,p:pitch,pp:p,z:zoom,zz:z,f:focusAmount,ff:f,done};
+ update();
+}
+function finishMotion(){
+ if(!anim)return;
+ if(anim.f!==anim.ff){
+  yaw=anim.yy;pitch=anim.pp;zoom=anim.zz;focusAmount=anim.ff;
+  if(anim.done)anim.done();
+ }
+ anim=null;
+}
+function choose(id){
+ finishMotion();
+ if(!id&&!focus)return;
+ if(id){
+  focus=id;tags.hidden=true;back.hidden=false;
+  $('.dc-back span').textContent=parts[id].name;
+  const [y,p]=angles[id];fly(y,p,1,1,null,490);
+ }else{
+  back.hidden=true;
+  fly(...home,1,0,()=>{focus='';tags.hidden=false},465);
+ }
+}
+function changeMode(value){
+ hot=value;
+ root.style.setProperty('--dc-gpu',hot?'var(--dc-hot)':'var(--dc-ice)');
+ for(const b of $$('[data-hot]')) b.setAttribute('aria-pressed',String(Number(b.dataset.hot)===Number(hot)));
+ update();
+}
+for(const b of tagButtons)b.onclick=()=>choose(b.dataset.part);
+$('.dc-back button').onclick=()=>choose('');
+for(const b of $$('[data-hot]'))b.onclick=()=>changeMode(b.dataset.hot==='1');
+function camera(key){
+ finishMotion();
+ if(key==='fit'){fly(...(angles[focus]||home),1);return}
+ const a=key==='left'?-.46:key==='right'?.46:0;
+ const k=key==='in'?1.2:key==='out'?1/1.2:1;
+ fly(yaw+a,pitch,limit(zoom*k,.56,2.7),focusAmount,null,190);
+}
+for(const b of $$('[data-cam]'))b.onclick=()=>camera(b.dataset.cam);
+let dragging=false,moved=false,previous=null;
+const fingers=new Map();
+const dist=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+cv.addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;
+ finishMotion();canWheel=true;
+ cv.setPointerCapture(e.pointerId);
+ fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ previous={x:e.clientX,y:e.clientY};moved=fingers.size>1;
+});
+cv.addEventListener('pointermove',e=>{
+ if(!fingers.has(e.pointerId))return;
+ const point={x:e.clientX,y:e.clientY};
+ if(fingers.size===2){
+  const before=dist();fingers.set(e.pointerId,point);
+  if(before>0)zoom=limit(zoom*dist()/before,.56,2.7);
+  dragging=moved=true;previous=point;update();return;
+ }
+ const delX=point.x-previous.x,delY=point.y-previous.y;
+ if(!moved&&Math.hypot(delX,delY)<4)return;
+ fingers.set(e.pointerId,point);previous=point;
+ yaw-=delX*4.75/W;pitch=limit(pitch-delY*3.8/H,-1.46,1.46);
+ dragging=moved=true;update();
+});
+function up(e){
+ if(!fingers.has(e.pointerId))return;
+ fingers.delete(e.pointerId);
+ if(fingers.size){previous=[...fingers.values()][0];return}
+ dragging=false;update();
+ if(moved||e.type!=='pointerup'||focus)return;
+ const bounds=cv.getBoundingClientRect(),x=e.clientX-bounds.left,y=e.clientY-bounds.top;
+ const options=tagTargets.map(m=>{
+  const [w,h]=parts[m.id].size;
+  const s=zoom*Math.min((W-(W<500?18:137))/490,(H-(W<500?22:32))/518);
+  const cx=m.x+(m.id==='gpu'?96:m.id==='psu'?51:m.id==='aio'?65:0)*s*cos(yaw);
+  const cy=m.y+(m.id==='aio'?8:m.id==='ram'?21:0)*s;
+  return [m.id,Math.min(Math.hypot(x-m.x,y-m.y)/14,Math.max(abs(x-cx)/Math.max(12,w*.48*s),abs(y-cy)/Math.max(12,(m.id==='aio'?27:h*.49)*s)))];
+ }).sort((a,b)=>a[1]-b[1]);
+ if(options[0]&&options[0][1]<1)choose(options[0][0]);
+}
+for(const name of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(name,up);
+cv.addEventListener('pointerleave',()=>{canWheel=false});
+cv.addEventListener('wheel',e=>{
+ if((!canWheel&&!e.shiftKey)||e.ctrlKey)return;
+ e.preventDefault();finishMotion();zoom=limit(zoom*Math.exp(-e.deltaY*.0014),.56,2.7);update();
+},{passive:false});
+root.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){choose('');return}
+ const cmd={ArrowLeft:'left',ArrowRight:'right','+':'in','-':'out',Home:'fit'}[e.key];
+ if(cmd){e.preventDefault();camera(cmd)}
+});
+function fit(){
+ W=cv.clientWidth;H=cv.clientHeight;
+ ratio=Math.min(2.25,Math.max(1.65,window.devicePixelRatio||1));
+ cv.width=Math.round(W*ratio);cv.height=Math.round(H*ratio);
+ update();
+}
+new ResizeObserver(fit).observe(cv);
+new IntersectionObserver(([entry])=>{
+ stop=!entry.isIntersecting;
+ if(!stop)update();else if(frame){cancelAnimationFrame(frame);frame=0}
+}).observe(cv);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+changeMode(true);fit();
+})();
+</script>
+
+</main>
+<!-- Lucide icons
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+</body></html>
